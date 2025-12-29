@@ -1,0 +1,89 @@
+{% comment %}
+  Combo Builder Layout 3: Banner > Preview Bar > Title > Product Cards Grid
+{% endcomment %}
+
+{% schema %}
+{
+  "name": "Combo Builder Layout 3",
+  "target": "section",
+  "settings": [
+    { "type": "image_picker", "id": "banner_image", "label": "Banner Image (Desktop)" },
+    { "type": "image_picker", "id": "banner_image_mobile", "label": "Banner Image (Mobile)" },
+    { "type": "text", "id": "collection_title", "label": "Collection Title", "default": "Build Your Combo" },
+    { "type": "textarea", "id": "collection_description", "label": "Collection Description", "default": "Select your favorite products and enjoy exclusive discounts" },
+    { "type": "collection", "id": "collection", "label": "Select Collection" },
+    { "type": "range", "id": "max_selections", "label": "Max Selections", "min": 1, "max": 10, "step": 1, "default": 3 }
+  ]
+}
+{% endschema %}
+
+{% assign cfg = block.settings %}
+
+<!-- === Combo Builder Layout 3 === -->
+<div class="combo-builder-container">
+  {# 1. Banner Section #}
+  {% if cfg.banner_image %}
+    <div class="combo-banner combo-banner-desktop">
+      <img src="{{ cfg.banner_image | image_url: width: 1200 }}" alt="Combo Banner Desktop">
+    </div>
+  {% endif %}
+  {% if cfg.banner_image_mobile %}
+    <div class="combo-banner combo-banner-mobile">
+      <img src="{{ cfg.banner_image_mobile | image_url: width: 800 }}" alt="Combo Banner Mobile">
+    </div>
+  {% elsif cfg.banner_image %}
+    <div class="combo-banner combo-banner-mobile">
+      <img src="{{ cfg.banner_image | image_url: width: 800 }}" alt="Combo Banner">
+    </div>
+  {% endif %}
+  <hr style="margin: 24px 0; border: none; border-top: 2px solid #eee;" />
+
+
+  {# 2. Preview Bar Section #}
+  <!-- =============== Preview Bar ============== -->
+  <div id="preview-bar" style="background: #e0ca9b; color: #333; border-radius: 5px; padding: 20px; min-height: 100px; font-size: 14px; justify-content: center;">
+    <div class="preview-items" id="previewItems">
+      {% for i in (1..cfg.max_selections) %}
+        <div class="preview-item-placeholder" id="slot{{ i }}" style="width: 60px; height: 60px; border: 2px dashed #333; color: #333;">+</div>
+      {% endfor %}
+    </div>
+    <div class="preview-pricing" id="previewPricing" style="display: none; flex-direction: row; gap: 6px; align-items: center;">
+      <span style="font-size: 14px; color: #999;">
+        Total price = <span id="previewOriginal" class="preview-original" style="text-decoration: line-through;">Rs.0</span>
+      </span>
+      <span id="previewDiscounted" class="preview-discounted" style="font-size: 18px; color: #000; font-weight: 700;">Rs.0</span>
+      <button id="previewCheckout" class="preview-checkout-btn" type="button">Proceed to checkout</button>
+    </div>
+  </div>
+  <hr style="margin: 24px 0; border: none; border-top: 2px solid #eee;" />
+
+  {# 3. Title & Description Section #}
+  <div class="combo-header">
+    <h1>{{ cfg.collection_title }}</h1>
+    <p>{{ cfg.collection_description }}</p>
+  </div>
+  <hr style="margin: 24px 0; border: none; border-top: 2px solid #eee;" />
+
+  {# 4. Product Cards Grid Section #}
+  <div class="combo-wrapper">
+    {% for product in collections[cfg.collection].products %}
+      {% assign first_variant = product.variants.first %}
+      {% assign first_variant_image = first_variant.featured_image | default: product.featured_image %}
+      <div class="product-card combo-card">
+        <div class="product-image">
+          <img src="{{ first_variant_image | image_url: width: 300 }}" alt="{{ product.title }}">
+        </div>
+        <div class="product-info">
+          <div class="product-title">{{ product.title }}</div>
+          <div class="product-price">{{ first_variant.price | money }}</div>
+        </div>
+        <div class="qty-selector">
+          <button class="qty-btn decrement-btn" disabled>−</button>
+          <div class="qty-display qty-display-val">0</div>
+          <button class="qty-btn increment-btn">+</button>
+          <button class="add-to-cart-btn">Add</button>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</div>
